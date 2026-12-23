@@ -5,6 +5,7 @@ import { Landing, Loading } from './components/Landing';
 import { Setup } from './components/Setup';
 import { Story } from './components/Story';
 import type { AiTake } from './lib/ai';
+import { findInFolder } from './lib/finder';
 import { filesFromDrop, ingest, type Progress } from './lib/ingest';
 
 type Stage = 'landing' | 'loading' | 'setup' | 'story' | 'dashboard';
@@ -60,6 +61,29 @@ export function App() {
     },
     [load],
   );
+
+  // must run straight from the click: the folder picker needs a user gesture
+  const onFind = useCallback(async () => {
+    setError('');
+    try {
+      const found = await findInFolder((label) => {
+        setStage('loading');
+        setProgress({ label, pct: 0.15 });
+      });
+      if (!found) return;
+      if (!found.files.length) {
+        setStage('landing');
+        setError(
+          `Nothing in “${found.folder}” looked like a claude.ai export or Claude Code logs. Try your Downloads folder, your .claude folder, or your home folder.`,
+        );
+        return;
+      }
+      onFiles(found.files);
+    } catch (e) {
+      setStage('landing');
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [onFiles]);
 
   const onDemo = useCallback(() => {
     setStage('loading');
@@ -168,5 +192,5 @@ export function App() {
       );
   }
 
-  return <Landing year={THIS_YEAR} onFiles={onFiles} onDemo={onDemo} error={error} />;
+  return <Landing year={THIS_YEAR} onFiles={onFiles} onDemo={onDemo} onFind={onFind} error={error} />;
 }

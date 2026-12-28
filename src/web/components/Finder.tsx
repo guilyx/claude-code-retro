@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { detectDevice, detectOS, folderPath, goToKeys, type OS } from '../lib/device';
 import { canChooseFolder, canPickFolder, findInFolder, scanFileList, zipHasConversations, type Found } from '../lib/finder';
+import { CLI_COMMAND, CLI_PUBLISHED } from '../lib/config';
 import { Cassette } from './Logo';
 
 /**
@@ -275,6 +276,15 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
         </div>
       )}
 
+      {!phone && CLI_PUBLISHED && (
+        <p className="cap">
+          Zero clicks: run{' '}
+          <button className="linkish inline" onClick={() => navigator.clipboard?.writeText(CLI_COMMAND).catch(() => {})} title="Copy">
+            <code>{CLI_COMMAND}</code>
+          </button>{' '}
+          in a terminal. It finds both folders by itself and opens your mixtape.
+        </p>
+      )}
       <p className="alt">
         {!phone && !manual && step < 3 && (
           <>

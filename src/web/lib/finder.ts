@@ -1,3 +1,4 @@
+import { zipHasConversationsJson } from '../../core/zip';
 /**
  * "Find my files for me": the visitor picks one folder (Downloads, ~/.claude, or their
  * home folder) and we look inside it, in this tab, for:
@@ -38,29 +39,8 @@ const MAX_ENTRIES = 60_000;
 const MAX_DEPTH = 6;
 
 /** Look in a ZIP's central directory for conversations.json without unzipping it. */
-export async function zipHasConversations(file: File): Promise<boolean> {
-  const tailSize = Math.min(file.size, 66_000);
-  if (tailSize < 22) return false;
-  const tail = new DataView(await file.slice(file.size - tailSize).arrayBuffer());
-  for (let i = tailSize - 22; i >= 0; i--) {
-    if (tail.getUint32(i, true) !== 0x06054b50) continue;
-    const size = tail.getUint32(i + 12, true);
-    const offset = tail.getUint32(i + 16, true);
-    if (offset === 0xffffffff || offset + size > file.size) return /^data-/i.test(file.name); // zip64: trust the name
-    const cd = new Uint8Array(await file.slice(offset, offset + size).arrayBuffer());
-    const dv = new DataView(cd.buffer);
-    const dec = new TextDecoder();
-    let p = 0;
-    while (p + 46 <= cd.length && dv.getUint32(p, true) === 0x02014b50) {
-      const n = dv.getUint16(p + 28, true);
-      const extra = dv.getUint16(p + 30, true);
-      const comment = dv.getUint16(p + 32, true);
-      if (/(^|\/)conversations\.json$/i.test(dec.decode(cd.subarray(p + 46, p + 46 + n)))) return true;
-      p += 46 + n + extra + comment;
-    }
-    return false;
-  }
-  return false;
+export function zipHasConversations(file: File): Promise<boolean> {
+  return zipHasConversationsJson(file.size, async (start, end) => new Uint8Array(await file.slice(start, end).arrayBuffer()), file.name);
 }
 
 /**

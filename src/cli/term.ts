@@ -24,6 +24,7 @@ export const sky = rgb(143, 211, 255);
 export const rose = rgb(255, 143, 177);
 
 const n = (x: number) => Math.round(x).toLocaleString('en-US');
+const pl = (x: number, w: string) => `${bold(n(x))} ${w}${Math.round(x) === 1 ? '' : 's'}`;
 const money = (x: number) => '$' + Math.round(x).toLocaleString('en-US');
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -54,8 +55,8 @@ export function recap(r: Retro, opts: { banner?: boolean } = {}): string {
     line(bold(s));
   };
 
-  line(`${clay('✶')} ${bold(n(t.prompts))} prompts · ${bold(n(t.conversations))} sessions · ~${bold(n(t.hours))} hours`);
-  line(`${clay('✶')} ${bold(`${r.streak.longest}-day`)} streak (${day(r.streak.start)} – ${day(r.streak.end)}) · busiest day ${day(r.busiestDay.date)} (${n(r.busiestDay.count)} prompts)`);
+  line(`${clay('✶')} ${pl(t.prompts, 'prompt')} · ${pl(t.conversations, 'conversation')} · ~${pl(t.hours, 'hour')}`);
+  line(`${clay('✶')} ${bold(`${r.streak.longest}-day`)} streak (${day(r.streak.start)} – ${day(r.streak.end)}) · busiest day ${day(r.busiestDay.date)} (${n(r.busiestDay.count)} prompt${r.busiestDay.count === 1 ? '' : 's'})`);
   line(`${clay('✶')} ${r.chrono.emoji} ${bold(r.chrono.label)} · ${pct(r.chrono.afterMidnightPct)} after midnight · peak ${hourLabel(r.chrono.peakHour)}`);
 
   const left: string[] = [];

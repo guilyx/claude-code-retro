@@ -5,6 +5,7 @@ export * from './models';
 export * from './phrases';
 export * from './topics';
 export * from './demo';
+export * from './zip';
 export * from './parse/claudeai';
 export * from './parse/claudecode';
 export * from './analyze';

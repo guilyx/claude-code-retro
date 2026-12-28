@@ -3,7 +3,7 @@
  * home folder) and we look inside it, in this tab, for:
  *   - the newest claude.ai export ZIP (any ZIP holding conversations.json)
  *   - Claude Code transcripts (*.jsonl under a projects/ folder)
- *   - claude-retro JSON files saved by the CLI
+ *   - claude-mixtape JSON files saved by the CLI
  * Uses the File System Access API (Chrome, Edge, Opera). Read-only, nothing leaves the tab.
  */
 
@@ -106,26 +106,55 @@ export async function findInFolder(
           /* read-only in some browsers */
         }
         jsonl.push(f);
-      } else if (kind !== 'code' && (/^claude-retro.*\.json$/i.test(name) || name === 'conversations.json')) json.push(await h.getFile());
+      } else if (kind !== 'code' && (/^claude-(retro|mixtape).*\.json$/i.test(name) || name === 'conversations.json')) json.push(await h.getFile());
     }
   };
   onStatus(`Looking in ${root.name}…`);
   await walk(root, '', 0);
 
-  // exports are cumulative: the newest one is all you need
-  let exportZip: File | undefined;
-  const newest = zips.sort((a, b) => b.lastModified - a.lastModified).slice(0, 25);
-  for (const z of newest) {
-    onStatus(`Checking ${z.name}`);
-    if (await zipHasConversations(z)) {
-      exportZip = z;
-      break;
-    }
-  }
-
+  const exportZip = kind === 'code' ? undefined : await newestExport(zips, onStatus);
   return {
     files: [...(exportZip ? [exportZip] : []), ...jsonl, ...json],
     folder: root.name,
+    exportName: exportZip?.name,
+    transcripts: jsonl.length,
+  };
+}
+
+/** Exports are cumulative: the newest ZIP that holds conversations.json is all you need. */
+async function newestExport(zips: File[], onStatus: (label: string) => void): Promise<File | undefined> {
+  const newest = [...zips].sort((a, b) => b.lastModified - a.lastModified).slice(0, 25);
+  for (const z of newest) {
+    onStatus(`Checking ${z.name}`);
+    if (await zipHasConversations(z)) return z;
+  }
+  return undefined;
+}
+
+/** Browsers without the folder picker (Brave, Firefox, Safari) can still hand us a whole folder. */
+export function canChooseFolder(): boolean {
+  if (typeof document === 'undefined') return false;
+  return 'webkitdirectory' in document.createElement('input');
+}
+
+/** Same scan as findInFolder, for the flat file list a <input webkitdirectory> returns. */
+export async function scanFileList(all: File[], onStatus: (label: string) => void, kind: 'chat' | 'code' | 'any' = 'any'): Promise<Found> {
+  const zips: File[] = [];
+  const jsonl: File[] = [];
+  const json: File[] = [];
+  const path = (f: File) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
+  for (const f of all) {
+    const p = path(f);
+    if (/(^|\/)(node_modules|\.git)\//.test(p)) continue;
+    if (kind !== 'code' && /\.zip$/i.test(f.name) && p.split('/').length <= 4) zips.push(f);
+    else if (kind !== 'chat' && /\.jsonl$/i.test(f.name) && /(^|\/)projects\//.test(p)) jsonl.push(f);
+    else if (kind !== 'code' && (/^claude-(retro|mixtape).*\.json$/i.test(f.name) || f.name === 'conversations.json')) json.push(f);
+  }
+  const exportZip = kind === 'code' ? undefined : await newestExport(zips, onStatus);
+  const root = all[0] ? path(all[0]).split('/')[0] : 'that folder';
+  return {
+    files: [...(exportZip ? [exportZip] : []), ...jsonl, ...json],
+    folder: root,
     exportName: exportZip?.name,
     transcripts: jsonl.length,
   };

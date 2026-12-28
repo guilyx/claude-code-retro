@@ -75,7 +75,7 @@ self.onmessage = async (e: MessageEvent<{ files: File[] }>) => {
         post({ type: 'progress', label: `Unzipping ${label}`, pct: done / total });
         const buf = new Uint8Array(await file.arrayBuffer());
         const entries = unzipSync(buf, {
-          filter: (f) => /(^|\/)(conversations|projects)\.json$/i.test(f.name) || /\.jsonl$/i.test(f.name) || /claude-retro.*\.json$/i.test(f.name),
+          filter: (f) => /(^|\/)(conversations|projects)\.json$/i.test(f.name) || /\.jsonl$/i.test(f.name) || /claude-(retro|mixtape).*\.json$/i.test(f.name),
         });
         const names = Object.keys(entries);
         names.forEach((name, i) => {
@@ -100,7 +100,7 @@ self.onmessage = async (e: MessageEvent<{ files: File[] }>) => {
     const c = code as ClaudeCodeParser | null;
     if (c) parts.push(c.finish());
     if (!parts.length) {
-      post({ type: 'error', message: 'We couldn’t find any conversations in those files. Try the claude.ai export ZIP, your ~/.claude/projects folder, or a claude-retro JSON.' });
+      post({ type: 'error', message: 'We couldn’t find any conversations in those files. Try the claude.ai export ZIP, your ~/.claude/projects folder, or a claude-mixtape JSON.' });
       return;
     }
     post({ type: 'done', dataset: parts.length === 1 ? parts[0] : mergeDatasets(...parts), notes });

@@ -3,7 +3,7 @@ import { askClaude, titlesFor, type AiTake } from '../lib/ai';
 import { hourLabel, type Dataset, type PlanId, type Retro } from '../../core';
 import { clip, compact, day, int, monthLong, monthRange, monthShort, pct, range, times, usd } from '../lib/format';
 import { FAMILY_COLOR } from './cards/kit';
-import { Cassette } from './Logo';
+import { Wordmark } from './Logo';
 import { PlanPicker, YearPicker } from './Setup';
 
 /** Validated pair (dark surface): code = clay, chat = violet. */
@@ -274,12 +274,7 @@ export function Dashboard({
   return (
     <main className="dash" onMouseMove={onMove} onMouseLeave={() => setTip(null)}>
       <header className="dash-top">
-        <span className="wordmark">
-          <Cassette size={28} />
-          <span>
-            retro<em>’{String(year).slice(2)}</em>
-          </span>
-        </span>
+        <Wordmark year={year} />
         <div className="dash-actions">
           <button className="btn small" onClick={onStory}>
             ▶ Play story
@@ -557,11 +552,11 @@ export function Dashboard({
 
       <footer className="dash-foot">
         <p>
-          Everything above was computed in this tab. Nothing was uploaded. Costs are estimates at list API prices. retro is unofficial and not affiliated with Anthropic.
+          Everything above was computed in this tab. Nothing was uploaded. Costs are estimates at list API prices. Claude Mixtape is an unofficial fan project, not affiliated with Anthropic.
         </p>
         <button
           className="btn small ghost"
-          onClick={() => download(`claude-retro-${r.year}.json`, JSON.stringify(dataset))}
+          onClick={() => download(`claude-mixtape-${r.year}.json`, JSON.stringify(dataset))}
           title="Counts, timestamps, titles and short opening snippets. No full message text."
         >
           Download my data (JSON)

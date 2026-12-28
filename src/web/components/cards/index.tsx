@@ -405,7 +405,7 @@ export function buildCards(r: Retro, poster: ReactNode): CardDef[] {
       const cmd = c.bash[0];
       const proj = c.projects[0];
       const lines: [string, ReactNode][] = [
-        ['p', `$ retro --year ${r.year}`],
+        ['p', `$ mixtape --year ${r.year}`],
         ['', `→ ${int(c.sessions)} sessions · ${int(c.prompts)} prompts`],
         [
           '',
@@ -639,7 +639,7 @@ export function buildCards(r: Retro, poster: ReactNode): CardDef[] {
         <Card theme="clay">
           <p className="kicker rise">The receipt 🧾</p>
           <div className="receipt pop" style={{ marginTop: 'calc(2 * var(--u))', ...d(0.2) }}>
-            <h4>RETRO MARKET</h4>
+            <h4>MIXTAPE RECORDS</h4>
             <div className="center">
               RECEIPT #{r.year} · {r.totals.prompts.toLocaleString('en-US')} ITEMS
             </div>

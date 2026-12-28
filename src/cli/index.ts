@@ -21,7 +21,7 @@ const HELP = `
     --year <yyyy>      year to recap (default: this year, or your latest year)
     --plan <id>        free | pro | max5 | max20 | api  (for the receipt; default max5)
     --dir <path>       folder with *.jsonl transcripts (repeatable)
-    --save [file]      write your counts to JSON (default claude-retro-<year>.json).
+    --save [file]      write your counts to JSON (default claude-mixtape-<year>.json).
                        Holds timestamps, titles and counts, never full messages.
                        Drop it on the website to merge with your claude.ai export.
     --json             print the computed recap as JSON and exit
@@ -201,7 +201,7 @@ async function main() {
   if (!args.planGiven) console.log(dim(`  (receipt assumes Max 5×; pass --plan pro|max20|api|free to change)\n`));
 
   if (args.save) {
-    const file = resolve(args.save === true ? `claude-retro-${year}.json` : args.save);
+    const file = resolve(args.save === true ? `claude-mixtape-${year}.json` : args.save);
     await fs.writeFile(file, JSON.stringify(dataset));
     console.log(`  Saved your counts to ${bold(file)}\n  ${dim('Drop it on the website together with your claude.ai export ZIP to get one combined recap.')}\n`);
   }

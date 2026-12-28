@@ -1,4 +1,4 @@
-# retro’26 · your year with Claude, rewound
+# Claude Mixtape · your year with Claude, rewound
 
 A Spotify Wrapped-style recap of your year with Claude. Drop in your claude.ai export or your Claude Code logs and swipe through 18 story cards, then share a poster.
 
@@ -26,12 +26,14 @@ Optional: paste your own Anthropic API key in the dashboard and Claude Haiku wri
 
 ## Use it
 
-Open the site, press **Start my recap**, and say where you use Claude. It shows steps for your device:
+The landing page has one job: **Find my files**.
 
-- **Phone:** request your claude.ai export in the browser (the Claude app can't export), download the ZIP from the email, upload it. Claude Code needs a computer, so the page offers to send itself to your laptop.
-- **Computer:** same export for chats, then **Find it in my Downloads** (Chrome, Edge, Opera) or choose the ZIP. For Claude Code, choose your hidden `.claude` folder (Mac: ⌘⇧. shows hidden folders).
+- **Computer:** choose your Downloads folder and it finds your claude.ai export ZIP (it peeks inside ZIPs for `conversations.json`, without unzipping). Then choose your hidden `.claude` folder for Claude Code, or skip. Press **Play my mixtape**. Works in Chrome, Edge, Brave, Firefox and Safari: browsers without the folder picker get a folder chooser instead (they may say "upload", but nothing leaves the device).
+- **Phone:** mobile browsers can't open folders, so **Find my Claude export** opens the file picker; pick the ZIP from the export email. Claude Code history lives on a computer, so the page offers to send itself to your laptop.
+- **Nothing found?** Upload by hand, or drag files and folders anywhere onto the page.
+- **See a demo** plays the story with a made-up person's year.
 
-**See a demo** plays the story with a made-up person's year, so you can look before using your own data.
+No export yet? On claude.ai: Settings → Privacy → Export data (in a browser; the Claude app can't export). It arrives by email.
 
 The claude.ai export has messages and timestamps but no token counts or model names, so chat spending is an estimate (about 4 characters per token, Sonnet-class prices). Claude Code logs include real token counts.
 
@@ -97,6 +99,6 @@ npm run build     # web app to dist/web, CLI to dist/cli.js
 
 ## Not affiliated
 
-retro is an unofficial fan project, not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic. Costs are estimates at list API prices.
+Claude Mixtape is an unofficial fan project, not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic. Costs are estimates at list API prices.
 
 MIT licensed.

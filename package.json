@@ -1,11 +1,11 @@
 {
-  "name": "claude-retro",
+  "name": "claude-code-retro",
   "version": "0.1.0",
   "description": "Your year with Claude, rewound. An unofficial, privacy-first year-in-review for claude.ai and Claude Code.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "claude-retro": "dist/cli.js"
+    "claude-code-retro": "dist/cli.js"
   },
   "files": [
     "dist"

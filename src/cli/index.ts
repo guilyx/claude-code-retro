@@ -9,13 +9,13 @@ import { analyze, ClaudeCodeParser, PLANS, yearsIn, type Dataset, type PlanId } 
 import { banner, bold, clay, dim, recap } from './term';
 
 const HELP = `
-  ${bold('claude-retro')} · your year with Claude Code, rewound
+  ${bold('claude-code-retro')} · your year with Claude Code, rewound
 
   Reads your local Claude Code transcripts (~/.claude/projects), prints a recap
   and opens the full story in your browser. Nothing is uploaded anywhere.
 
   ${bold('Usage')}
-    npx claude-retro [options]
+    node dist/cli.js [options]      (from a clone of the repo, after npm run build)
 
   ${bold('Options')}
     --year <yyyy>      year to recap (default: this year, or your latest year)
@@ -190,7 +190,7 @@ async function main() {
   }
   const year = args.year ?? (years.includes(new Date().getFullYear()) ? new Date().getFullYear() : years[0]);
   const retro = analyze(dataset, { year, plan: args.plan });
-  dataset.meta = { generator: 'claude-retro cli', createdAt: Date.now() };
+  dataset.meta = { generator: 'claude-code-retro cli', createdAt: Date.now() };
 
   if (args.json) {
     process.stdout.write(JSON.stringify(retro, null, 2) + '\n');

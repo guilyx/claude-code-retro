@@ -67,12 +67,16 @@ export async function zipHasConversations(file: File): Promise<boolean> {
  * Opens the folder picker (must be called from a click) and scans what the visitor allowed.
  * Returns null if they cancelled.
  */
-export async function findInFolder(onStatus: (label: string) => void): Promise<Found | null> {
+export async function findInFolder(
+  onStatus: (label: string) => void,
+  opts: { kind?: 'chat' | 'code' | 'any'; startIn?: string } = {},
+): Promise<Found | null> {
+  const kind = opts.kind ?? 'any';
   const pick = (window as unknown as { showDirectoryPicker?: Picker }).showDirectoryPicker;
   if (!pick) throw new Error('This browser can’t open folders. Use “Add your files” instead.');
   let root: FsDirHandle;
   try {
-    root = await pick({ id: 'claude-retro', mode: 'read', startIn: 'downloads' });
+    root = await pick({ id: `claude-retro-${kind}`, mode: 'read', ...(opts.startIn ? { startIn: opts.startIn } : {}) });
   } catch (e) {
     if ((e as Error).name === 'AbortError') return null;
     throw new Error('Folder access is blocked on this page. Use “Add your files” instead.');
@@ -93,8 +97,8 @@ export async function findInFolder(onStatus: (label: string) => void): Promise<F
         continue;
       }
       const full = `${root.name}/${path}${name}`;
-      if (/\.zip$/i.test(name) && depth <= 2) zips.push(await h.getFile());
-      else if (/\.jsonl$/i.test(name) && /(^|\/)projects\//.test(full)) {
+      if (/\.zip$/i.test(name) && depth <= 2 && kind !== 'code') zips.push(await h.getFile());
+      else if (/\.jsonl$/i.test(name) && kind !== 'chat' && /(^|\/)projects\//.test(full)) {
         const f = await h.getFile();
         try {
           Object.defineProperty(f, 'webkitRelativePath', { value: full });
@@ -102,7 +106,7 @@ export async function findInFolder(onStatus: (label: string) => void): Promise<F
           /* read-only in some browsers */
         }
         jsonl.push(f);
-      } else if (/^claude-retro.*\.json$/i.test(name) || name === 'conversations.json') json.push(await h.getFile());
+      } else if (kind !== 'code' && (/^claude-retro.*\.json$/i.test(name) || name === 'conversations.json')) json.push(await h.getFile());
     }
   };
   onStatus(`Looking in ${root.name}…`);

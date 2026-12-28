@@ -24,43 +24,34 @@ Everything runs in your browser (or your terminal). Nothing is uploaded.
 
 Optional: paste your own Anthropic API key in the dashboard and Claude Haiku writes you a personal roast from your conversation titles. Only titles and a few counts are sent, straight from your browser.
 
-## Run it
+## Use it
+
+Open the site, press **Start my recap**, and say where you use Claude. It shows steps for your device:
+
+- **Phone:** request your claude.ai export in the browser (the Claude app can't export), download the ZIP from the email, upload it. Claude Code needs a computer, so the page offers to send itself to your laptop.
+- **Computer:** same export for chats, then **Find it in my Downloads** (Chrome, Edge, Opera) or choose the ZIP. For Claude Code, choose your hidden `.claude` folder (Mac: ⌘⇧. shows hidden folders).
+
+**See a demo** plays the story with a made-up person's year, so you can look before using your own data.
+
+The claude.ai export has messages and timestamps but no token counts or model names, so chat spending is an estimate (about 4 characters per token, Sonnet-class prices). Claude Code logs include real token counts.
+
+## Run it locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the printed URL and press **Try the demo**, or add your files.
+### The CLI (from source)
 
-### Find my files for me
-
-In Chrome, Edge or Opera, press **Find my files for me** and pick one folder:
-
-- your **Downloads** folder: it finds the newest claude.ai export ZIP (any ZIP with a `conversations.json` inside, checked without unzipping),
-- your **.claude** folder: it finds your Claude Code transcripts,
-- or your **home** folder for both.
-
-It is read-only and runs in the tab. In other browsers, use **Choose files** or drag and drop.
-
-### claude.ai chats
-
-1. On claude.ai (web or desktop app), go to Settings → Privacy → Export data.
-2. Open the emailed link and download the ZIP.
-3. Drop the ZIP on the page, or use Find my files on your Downloads folder. No need to unzip.
-
-The export has messages and timestamps but no token counts or model names, so chat spending is an estimate (about 4 characters per token, Sonnet-class prices).
-
-### Claude Code
-
-Either drop your `~/.claude/projects` folder on the page, or use the CLI:
+There's also a terminal version that reads `~/.claude/projects`, prints a recap and opens the story on `127.0.0.1`:
 
 ```bash
 npm run build
 node dist/cli.js
 ```
 
-Once published to npm this becomes `npx claude-retro`. It reads `~/.claude/projects` locally, prints a recap in the terminal, and opens the full story on `127.0.0.1`. Options:
+It isn't on npm yet. Note that `claude-retro` on npm is an unrelated package, so don't `npx` it; this one will publish as `claude-code-retro`. Options:
 
 ```
 --year <yyyy>    year to recap
@@ -70,8 +61,6 @@ Once published to npm this becomes `npx claude-retro`. It reads `~/.claude/proje
 --json           print the computed recap as JSON
 --no-open        terminal recap only
 ```
-
-Claude Code logs include real token counts, so the spend estimate is close to what the API would have charged.
 
 ## Privacy
 
@@ -94,7 +83,7 @@ src/core      parsers + analysis, no DOM or Node deps (shared by web and CLI)
   analyze/    streaks, heatmaps, topics, eras, gaps, spend, personality, roast
   demo.ts     a fake but plausible year, for the demo button and tests
 src/web       React app: landing, story player, poster, dashboard
-src/cli       the npx claude-retro command
+src/cli       the terminal version (node dist/cli.js)
 tests/        vitest
 ```
 

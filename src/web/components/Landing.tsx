@@ -1,9 +1,23 @@
 import { useRef, useState } from 'react';
+import { canPickFolder } from '../lib/finder';
 import { Cassette, Spark } from './Logo';
 
 const CLI = 'npx claude-retro';
 
-export function Landing({ year, onFiles, onDemo, error }: { year: number; onFiles: (files: File[]) => void; onDemo: () => void; error?: string }) {
+export function Landing({
+  year,
+  onFiles,
+  onDemo,
+  onFind,
+  error,
+}: {
+  year: number;
+  onFiles: (files: File[]) => void;
+  onDemo: () => void;
+  onFind: () => void;
+  error?: string;
+}) {
+  const canFind = canPickFolder();
   const fileRef = useRef<HTMLInputElement>(null);
   const dirRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -44,13 +58,24 @@ export function Landing({ year, onFiles, onDemo, error }: { year: number; onFile
             time you ghosted Claude. Then a poster to flex.
           </p>
           <div className="cta">
-            <button className="btn" onClick={() => fileRef.current?.click()}>
-              Add your files
+            {canFind ? (
+              <button className="btn" onClick={onFind}>
+                Find my files for me
+              </button>
+            ) : null}
+            <button className={canFind ? 'btn light' : 'btn'} onClick={() => fileRef.current?.click()}>
+              {canFind ? 'Choose files' : 'Add your files'}
             </button>
             <button className="btn ghost" onClick={onDemo}>
               Try the demo
             </button>
           </div>
+          {canFind && (
+            <p className="find-note">
+              “Find my files” asks you to pick a folder: your <b>Downloads</b> (for the claude.ai export), your <b>.claude</b> folder (for Claude Code), or your
+              home folder for both. We only read what you allow, inside this tab.
+            </p>
+          )}
           {error && (
             <p className="error" role="alert">
               {error}
@@ -117,7 +142,7 @@ export function Landing({ year, onFiles, onDemo, error }: { year: number; onFile
           <ol>
             <li>On claude.ai (web or desktop), open Settings → Privacy → Export data.</li>
             <li>Wait for the email. It links to a ZIP.</li>
-            <li>Drop that ZIP here. Don’t even unzip it.</li>
+            <li>Drop that ZIP here, or press “Find my files” and pick your Downloads folder. Don’t even unzip it.</li>
           </ol>
           <p className="fine">The mobile apps can’t export. The export has your messages but no token counts, so spending is estimated.</p>
         </div>
@@ -134,7 +159,8 @@ export function Landing({ year, onFiles, onDemo, error }: { year: number; onFile
               </button>
             </li>
             <li>
-              Or drop the <code>~/.claude/projects</code> folder straight onto this page. On a Mac, press ⌘⇧. in the file picker to see hidden folders.
+              Or press “Find my files” and pick your <code>.claude</code> folder (or drop <code>~/.claude/projects</code> here). On a Mac, press ⌘⇧. in the picker to
+              see hidden folders.
             </li>
           </ol>
           <p className="fine">Claude Code logs include real token counts, so the spend estimate is much closer.</p>

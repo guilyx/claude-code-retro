@@ -33,11 +33,21 @@ npm run dev
 
 Open the printed URL and press **Try the demo**, or add your files.
 
+### Find my files for me
+
+In Chrome, Edge or Opera, press **Find my files for me** and pick one folder:
+
+- your **Downloads** folder: it finds the newest claude.ai export ZIP (any ZIP with a `conversations.json` inside, checked without unzipping),
+- your **.claude** folder: it finds your Claude Code transcripts,
+- or your **home** folder for both.
+
+It is read-only and runs in the tab. In other browsers, use **Choose files** or drag and drop.
+
 ### claude.ai chats
 
 1. On claude.ai (web or desktop app), go to Settings → Privacy → Export data.
 2. Open the emailed link and download the ZIP.
-3. Drop the ZIP on the page. No need to unzip.
+3. Drop the ZIP on the page, or use Find my files on your Downloads folder. No need to unzip.
 
 The export has messages and timestamps but no token counts or model names, so chat spending is an estimate (about 4 characters per token, Sonnet-class prices).
 
@@ -70,6 +80,11 @@ Claude Code logs include real token counts, so the spend estimate is close to wh
 - Topics are tagged with keyword rules on your device.
 - No cookies, no analytics, no storage. Close the tab and it's gone.
 - The optional AI roast is the only network call, it uses your key, and it sends titles only.
+- This is enforced, not just promised: the hosted site ships a Content-Security-Policy (`vercel.json`) that only lets the page connect to itself and `api.anthropic.com`.
+
+## Hosting
+
+It's a static site. On Vercel, import the repo and deploy: `vercel.json` sets the build (`npm run build:web`), the output folder (`dist/web`) and the security headers. Any static host works if you copy those headers.
 
 ## How it works
 

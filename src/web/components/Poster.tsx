@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Retro } from '../../core';
+import { detectDevice } from '../lib/device';
 import { compact, int, usd } from '../lib/format';
 
 const W = 1080;
@@ -221,6 +222,7 @@ export function PosterPanel({ r, onDashboard, onReplay }: { r: Retro; onDashboar
   const [url, setUrl] = useState('');
   const [blob, setBlob] = useState<Blob | null>(null);
   const [note, setNote] = useState('');
+  const phone = detectDevice() === 'phone';
 
   useEffect(() => {
     let alive = true;
@@ -275,12 +277,25 @@ export function PosterPanel({ r, onDashboard, onReplay }: { r: Retro; onDashboar
       </p>
       {url ? <img className="poster-preview pop" src={url} alt={`Retro poster: ${r.persona.name}`} /> : <div className="poster-preview" style={{ aspectRatio: '9/16' }} />}
       <div className="poster-actions">
-        <button className="btn" onClick={save}>
-          Save image
-        </button>
-        <button className="btn light" onClick={share}>
-          Share
-        </button>
+        {phone ? (
+          <>
+            <button className="btn" onClick={share}>
+              Share
+            </button>
+            <button className="btn light" onClick={save}>
+              Save image
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="btn" onClick={save}>
+              Save image
+            </button>
+            <button className="btn light" onClick={share}>
+              Share
+            </button>
+          </>
+        )}
         <button className="btn ghost" onClick={onDashboard}>
           Explore
         </button>

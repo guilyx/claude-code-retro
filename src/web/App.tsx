@@ -3,12 +3,12 @@ import { analyze, demoDataset, isDataset, yearsIn, type Dataset, type PlanId } f
 import { Dashboard } from './components/Dashboard';
 import { Landing, Loading } from './components/Landing';
 import { Setup } from './components/Setup';
+import { Start } from './components/Start';
 import { Story } from './components/Story';
 import type { AiTake } from './lib/ai';
-import { findInFolder } from './lib/finder';
 import { filesFromDrop, ingest, type Progress } from './lib/ingest';
 
-type Stage = 'landing' | 'loading' | 'setup' | 'story' | 'dashboard';
+type Stage = 'landing' | 'start' | 'loading' | 'setup' | 'story' | 'dashboard';
 
 const THIS_YEAR = new Date().getFullYear();
 
@@ -62,36 +62,13 @@ export function App() {
     [load],
   );
 
-  // must run straight from the click: the folder picker needs a user gesture
-  const onFind = useCallback(async () => {
-    setError('');
-    try {
-      const found = await findInFolder((label) => {
-        setStage('loading');
-        setProgress({ label, pct: 0.15 });
-      });
-      if (!found) return;
-      if (!found.files.length) {
-        setStage('landing');
-        setError(
-          `Nothing in “${found.folder}” looked like a claude.ai export or Claude Code logs. Try your Downloads folder, your .claude folder, or your home folder.`,
-        );
-        return;
-      }
-      onFiles(found.files);
-    } catch (e) {
-      setStage('landing');
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }, [onFiles]);
-
   const onDemo = useCallback(() => {
     setStage('loading');
     setProgress({ label: 'Inventing a whole year for a person named Alex', pct: 0.6 });
     setTimeout(() => load(demoDataset(THIS_YEAR)), 60);
   }, [load]);
 
-  // `npx claude-retro` serves this app with your data at ./data.json and opens #local
+  // the claude-code-retro CLI serves this app with your data at ./data.json and opens #local
   useEffect(() => {
     if (location.hash !== '#local') return;
     setStage('loading');
@@ -111,7 +88,7 @@ export function App() {
   // drop files anywhere
   useEffect(() => {
     const over = (e: DragEvent) => {
-      if (stage !== 'landing' && stage !== 'setup') return;
+      if (stage !== 'landing' && stage !== 'start' && stage !== 'setup') return;
       e.preventDefault();
       document.body.classList.add('dropping');
     };
@@ -120,7 +97,7 @@ export function App() {
     };
     const drop = async (e: DragEvent) => {
       document.body.classList.remove('dropping');
-      if (stage !== 'landing' && stage !== 'setup') return;
+      if (stage !== 'landing' && stage !== 'start' && stage !== 'setup') return;
       e.preventDefault();
       if (e.dataTransfer) onFiles(await filesFromDrop(e.dataTransfer));
     };
@@ -192,5 +169,29 @@ export function App() {
       );
   }
 
-  return <Landing year={THIS_YEAR} onFiles={onFiles} onDemo={onDemo} onFind={onFind} error={error} />;
+  if (stage === 'start')
+    return (
+      <Start
+        year={THIS_YEAR}
+        onFiles={onFiles}
+        onDemo={onDemo}
+        onBack={() => {
+          setStage('landing');
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+
+  return (
+    <Landing
+      year={THIS_YEAR}
+      onStart={() => {
+        setError('');
+        setStage('start');
+        window.scrollTo(0, 0);
+      }}
+      onDemo={onDemo}
+      error={error}
+    />
+  );
 }

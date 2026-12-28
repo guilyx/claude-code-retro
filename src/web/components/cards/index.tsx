@@ -405,7 +405,7 @@ export function buildCards(r: Retro, poster: ReactNode): CardDef[] {
       const cmd = c.bash[0];
       const proj = c.projects[0];
       const lines: [string, ReactNode][] = [
-        ['p', `$ claude-retro --year ${r.year}`],
+        ['p', `$ retro --year ${r.year}`],
         ['', `→ ${int(c.sessions)} sessions · ${int(c.prompts)} prompts`],
         [
           '',

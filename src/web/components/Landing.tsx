@@ -1,16 +1,13 @@
-import { Cassette, Spark } from './Logo';
+import { Finder } from './Finder';
+import { Cassette, Spark, Wordmark } from './Logo';
 
-export function Landing({ year, onStart, onDemo, error }: { year: number; onStart: () => void; onDemo: () => void; error?: string }) {
+/** One page, one job: find your files, then press play. */
+export function Landing({ year, onFiles, onDemo, error }: { year: number; onFiles: (files: File[]) => void; onDemo: () => void; error?: string }) {
   return (
     <main className="landing">
       <header className="top">
-        <span className="wordmark">
-          <Cassette size={30} />
-          <span>
-            retro<em>’{String(year).slice(2)}</em>
-          </span>
-        </span>
-        <span className="top-note">Unofficial · free · private</span>
+        <Wordmark year={year} />
+        <span className="top-note">Unofficial fan project</span>
       </header>
 
       <section className="hero">
@@ -18,19 +15,8 @@ export function Landing({ year, onStart, onDemo, error }: { year: number; onStar
           <h1 className="display">
             Your year with Claude, <span className="accent">rewound.</span>
           </h1>
-          <p className="sub">
-            Your streaks, top topics, night-owl score, what it would have cost, every time you ghosted Claude, and a poster to share. On your phone or your
-            laptop.
-          </p>
-          <div className="cta">
-            <button className="btn big-btn" onClick={onStart}>
-              Start my recap
-            </button>
-            <button className="btn ghost big-btn" onClick={onDemo}>
-              See a demo
-            </button>
-          </div>
-          <p className="cta-note">The demo is a made-up person’s year, so you can see the cards before using your own.</p>
+          <p className="sub">We find your Claude files on this device and turn them into a story you can swipe through and share. Nothing is uploaded.</p>
+          <Finder onFiles={onFiles} onDemo={onDemo} />
           {error && (
             <p className="error" role="alert">
               {error}
@@ -44,7 +30,7 @@ export function Landing({ year, onStart, onDemo, error }: { year: number; onStar
           <div className="tape">
             <Cassette size={420} spin />
             <span className="label">
-              My {year} mixtape
+              My {year} Mixtape
               <small>A: chats · B: Claude Code</small>
             </span>
           </div>
@@ -52,7 +38,7 @@ export function Landing({ year, onStart, onDemo, error }: { year: number; onStar
       </section>
 
       <section className="pledge">
-        <h2 className="display">Nothing leaves your browser.</h2>
+        <h2 className="display">Nothing leaves your device.</h2>
         <ul>
           <li>
             <b>No upload.</b> Your files are read inside this page. There is no server to send them to.
@@ -66,25 +52,10 @@ export function Landing({ year, onStart, onDemo, error }: { year: number; onStar
         </ul>
       </section>
 
-      <section className="steps3">
-        <div>
-          <b>1</b>
-          <span>Tell us where you use Claude.</span>
-        </div>
-        <div>
-          <b>2</b>
-          <span>Grab your file: a ZIP from claude.ai, or your Claude Code folder.</span>
-        </div>
-        <div>
-          <b>3</b>
-          <span>Swipe through your year. Share the poster.</span>
-        </div>
-      </section>
-
       <footer className="foot">
         <span>
-          retro is an unofficial fan project, not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic. Costs are estimates at list API
-          prices.
+          Claude Mixtape is an unofficial fan project, not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic. Costs are estimates at list
+          API prices.
         </span>
       </footer>
     </main>

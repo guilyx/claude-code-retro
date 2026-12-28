@@ -117,7 +117,8 @@
   color: #fff;
 }
 
-.story-top .wordmark em {
+.story-top .wordmark em,
+.story-top .wordmark small {
   color: inherit;
 }
 

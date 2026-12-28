@@ -3,12 +3,11 @@ import { analyze, demoDataset, isDataset, yearsIn, type Dataset, type PlanId } f
 import { Dashboard } from './components/Dashboard';
 import { Landing, Loading } from './components/Landing';
 import { Setup } from './components/Setup';
-import { Start } from './components/Start';
 import { Story } from './components/Story';
 import type { AiTake } from './lib/ai';
 import { filesFromDrop, ingest, type Progress } from './lib/ingest';
 
-type Stage = 'landing' | 'start' | 'loading' | 'setup' | 'story' | 'dashboard';
+type Stage = 'landing' | 'loading' | 'setup' | 'story' | 'dashboard';
 
 const THIS_YEAR = new Date().getFullYear();
 
@@ -88,7 +87,7 @@ export function App() {
   // drop files anywhere
   useEffect(() => {
     const over = (e: DragEvent) => {
-      if (stage !== 'landing' && stage !== 'start' && stage !== 'setup') return;
+      if (stage !== 'landing' && stage !== 'setup') return;
       e.preventDefault();
       document.body.classList.add('dropping');
     };
@@ -97,7 +96,7 @@ export function App() {
     };
     const drop = async (e: DragEvent) => {
       document.body.classList.remove('dropping');
-      if (stage !== 'landing' && stage !== 'start' && stage !== 'setup') return;
+      if (stage !== 'landing' && stage !== 'setup') return;
       e.preventDefault();
       if (e.dataTransfer) onFiles(await filesFromDrop(e.dataTransfer));
     };
@@ -169,29 +168,7 @@ export function App() {
       );
   }
 
-  if (stage === 'start')
-    return (
-      <Start
-        year={THIS_YEAR}
-        onFiles={onFiles}
-        onDemo={onDemo}
-        onBack={() => {
-          setStage('landing');
-          window.scrollTo(0, 0);
-        }}
-      />
-    );
-
   return (
-    <Landing
-      year={THIS_YEAR}
-      onStart={() => {
-        setError('');
-        setStage('start');
-        window.scrollTo(0, 0);
-      }}
-      onDemo={onDemo}
-      error={error}
-    />
+    <Landing year={THIS_YEAR} onFiles={onFiles} onDemo={onDemo} error={error} />
   );
 }

@@ -1,4 +1,4 @@
-/** The retro cassette. Left reel is a little spark; reels spin when `spin` is on. */
+/** The Claude Mixtape cassette. Left reel is a little spark; reels spin when `spin` is on. */
 export function Cassette({ size = 64, spin = false, className = '' }: { size?: number; spin?: boolean; className?: string }) {
   const spark = (
     <g className={spin ? 'reel spin' : 'reel'}>
@@ -33,7 +33,8 @@ export function Wordmark({ year }: { year: number }) {
     <span className="wordmark">
       <Cassette size={28} />
       <span>
-        retro<em>’{String(year).slice(2)}</em>
+        Claude <em>Mixtape</em>
+        <small>’{String(year).slice(2)}</small>
       </span>
     </span>
   );

@@ -42,7 +42,7 @@ function bar(frac: number, width = 14): string {
 export function banner(year: number): string {
   const tape = clay('▐▀▀▀▀▀▌');
   const mid = clay('▐') + ' ' + lilac('✶') + ' ' + lilac('◉') + ' ' + clay('▌');
-  return [``, `  ${tape}`, `  ${mid}  ${bold('retro')}${clay(`’${String(year).slice(2)}`)} ${dim('· your year with Claude, rewound')}`, `  ${clay('▐▄▄▄▄▄▌')}`, ``].join('\n');
+  return [``, `  ${tape}`, `  ${mid}  ${bold('Claude Mixtape')}${clay(` ’${String(year).slice(2)}`)} ${dim('· your year with Claude, rewound')}`, `  ${clay('▐▄▄▄▄▄▌')}`, ``].join('\n');
 }
 
 export function recap(r: Retro, opts: { banner?: boolean } = {}): string {

@@ -102,7 +102,7 @@ const PAD = [
 const PROJECTS: { name: string; ext: string[]; weight: number }[] = [
   { name: 'api-gateway', ext: ['ts', 'ts', 'ts', 'sql', 'json', 'yml'], weight: 5 },
   { name: 'robot-arm', ext: ['py', 'py', 'cpp', 'yaml'], weight: 3 },
-  { name: 'claude-retro', ext: ['tsx', 'ts', 'css', 'md'], weight: 3 },
+  { name: 'claude-mixtape', ext: ['tsx', 'ts', 'css', 'md'], weight: 3 },
   { name: 'landing-page', ext: ['tsx', 'css', 'html', 'md'], weight: 2 },
   { name: 'dotfiles', ext: ['sh', 'lua', 'toml'], weight: 1 },
 ];
@@ -283,6 +283,6 @@ export function demoDataset(year = new Date().getFullYear(), seed = 2026): Datas
   chat(T(10, 3, 4, 12), 'Why is my sourdough flat at 4am', 6, 'why is my sourdough flat. it is 4am. I can’t sleep. please');
 
   const ds = b.finish();
-  ds.meta = { generator: 'claude-retro demo', createdAt: Date.now(), demo: true, chatProjects: 6 };
+  ds.meta = { generator: 'claude-mixtape demo', createdAt: Date.now(), demo: true, chatProjects: 6 };
   return ds;
 }

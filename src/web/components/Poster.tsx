@@ -91,10 +91,10 @@ export async function drawPoster(r: Retro): Promise<Blob> {
   ctx.fillStyle = '#f6f1e8';
   ctx.font = `900 50px ${DISPLAY}`;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('retro', M + 78, 134);
-  const rw = ctx.measureText('retro').width;
+  ctx.fillText('Claude ', M + 78, 134);
+  const rw = ctx.measureText('Claude ').width;
   ctx.fillStyle = '#d97757';
-  ctx.fillText(`’${String(r.year).slice(2)}`, M + 78 + rw, 134);
+  ctx.fillText(`Mixtape ’${String(r.year).slice(2)}`, M + 78 + rw, 134);
   ctx.fillStyle = '#f6f1e8';
   ctx.font = `600 30px ${SANS}`;
   ctx.textAlign = 'right';
@@ -208,14 +208,14 @@ export async function drawPoster(r: Retro): Promise<Blob> {
   ctx.fillStyle = '#f6f1e8';
   ctx.globalAlpha = 0.65;
   ctx.font = `500 25px ${SANS}`;
-  ctx.fillText('retro · an unofficial year-in-review · not affiliated with Anthropic', M, H - 56);
+  ctx.fillText('Claude Mixtape · an unofficial fan project · not affiliated with Anthropic', M, H - 56);
   ctx.globalAlpha = 1;
 
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not draw the poster'))), 'image/png'));
 }
 
 export function caption(r: Retro): string {
-  return `My ${r.year} with Claude: ${int(r.totals.prompts)} messages, ${int(r.totals.hours)} hours, a ${r.streak.longest}-day streak. I'm ${r.persona.code} – ${r.persona.name}. Year in 3 words: ${r.threeWords.join(', ')}. #ClaudeRetro`;
+  return `My ${r.year} with Claude: ${int(r.totals.prompts)} messages, ${int(r.totals.hours)} hours, a ${r.streak.longest}-day streak. I'm ${r.persona.code} – ${r.persona.name}. Year in 3 words: ${r.threeWords.join(', ')}. #ClaudeMixtape`;
 }
 
 export function PosterPanel({ r, onDashboard, onReplay }: { r: Retro; onDashboard: () => void; onReplay: () => void }) {
@@ -239,14 +239,14 @@ export function PosterPanel({ r, onDashboard, onReplay }: { r: Retro; onDashboar
     };
   }, [r]);
 
-  const file = () => new File([blob!], `claude-retro-${r.year}.png`, { type: 'image/png' });
+  const file = () => new File([blob!], `claude-mixtape-${r.year}.png`, { type: 'image/png' });
 
   const save = () => {
     if (!blob) return;
     try {
       const a = document.createElement('a');
       a.href = url;
-      a.download = `claude-retro-${r.year}.png`;
+      a.download = `claude-mixtape-${r.year}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -275,7 +275,7 @@ export function PosterPanel({ r, onDashboard, onReplay }: { r: Retro; onDashboar
       <p className="kicker rise" style={{ textAlign: 'center' }}>
         That’s a wrap. Here’s your poster.
       </p>
-      {url ? <img className="poster-preview pop" src={url} alt={`Retro poster: ${r.persona.name}`} /> : <div className="poster-preview" style={{ aspectRatio: '9/16' }} />}
+      {url ? <img className="poster-preview pop" src={url} alt={`Claude Mixtape poster: ${r.persona.name}`} /> : <div className="poster-preview" style={{ aspectRatio: '9/16' }} />}
       <div className="poster-actions">
         {phone ? (
           <>

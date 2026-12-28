@@ -1,17 +1,17 @@
 {
-  "name": "claude-code-retro",
+  "name": "claude-mixtape",
   "version": "0.1.0",
-  "description": "Your year with Claude, rewound. An unofficial, privacy-first year-in-review for claude.ai and Claude Code.",
+  "description": "Your year with Claude, rewound: a Wrapped-style recap of your claude.ai chats and Claude Code history. Runs locally; nothing is uploaded.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "claude-code-retro": "dist/cli.js"
+    "claude-mixtape": "dist/cli.js"
   },
   "files": [
     "dist"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "dev": "vite",
@@ -29,7 +29,7 @@
     "claude-code",
     "wrapped",
     "year-in-review",
-    "retro"
+    "mixtape"
   ],
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
@@ -49,5 +49,10 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guilyx/claude-mixtape.git"
+  },
+  "homepage": "https://github.com/guilyx/claude-mixtape#readme"
 }

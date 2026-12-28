@@ -44,25 +44,46 @@ npm install
 npm run dev
 ```
 
-### The CLI (from source)
+### The zero-click version (terminal)
 
-There's also a terminal version that reads `~/.claude/projects`, prints a recap and opens the story on `127.0.0.1`:
+A website can only read folders you pick. The command-line version runs on your computer, so it finds everything by itself:
+
+- Claude Code history in `~/.claude/projects`
+- the newest claude.ai export ZIP in Downloads, Desktop or Documents (it checks each ZIP for `conversations.json`)
+
+It prints a recap in the terminal and opens your mixtape on `127.0.0.1`.
 
 ```bash
-npm run build
+npx claude-mixtape
+```
+
+That works once the package is published (see below). Until then, run it from a clone:
+
+```bash
+npm install && npm run build
 node dist/cli.js
 ```
 
-It isn't on npm yet. Note that `claude-retro` on npm is an unrelated package, so don't `npx` it; this one will publish as `claude-code-retro`. Options:
+Options:
 
 ```
 --year <yyyy>    year to recap
 --plan <id>      free | pro | max5 | max20 | api (for the receipt)
---dir <path>     transcript folder (repeatable)
---save [file]    save your counts to JSON, to merge with a claude.ai export on the website
+--export <zip>   use this claude.ai export instead of searching for one
+--no-chat        skip the claude.ai export
+--dir <path>     Claude Code transcript folder (repeatable)
+--save [file]    save your counts to JSON
 --json           print the computed recap as JSON
 --no-open        terminal recap only
 ```
+
+Don't confuse it with `claude-retro` on npm, which is an unrelated package.
+
+### Publishing the CLI
+
+1. `npm login`
+2. `npm publish` (the `prepack` script builds the web app and the CLI first)
+3. Set `CLI_PUBLISHED = true` in `src/web/lib/config.ts` and push. Only then does the website show `npx claude-mixtape`.
 
 ## Privacy
 

@@ -5,25 +5,31 @@ import { homedir } from 'node:os';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { analyze, ClaudeCodeParser, PLANS, yearsIn, type Dataset, type PlanId } from '../core';
+import { analyze, ClaudeCodeParser, mergeDatasets, PLANS, yearsIn, type Dataset, type PlanId } from '../core';
+import { findExport, readExport } from './export';
 import { banner, bold, clay, dim, recap } from './term';
 
 const HELP = `
-  ${bold('claude-code-retro')} · your year with Claude Code, rewound
+  ${bold('claude-mixtape')} · your year with Claude, rewound
 
-  Reads your local Claude Code transcripts (~/.claude/projects), prints a recap
-  and opens the full story in your browser. Nothing is uploaded anywhere.
+  Finds your Claude files on this computer, prints a recap and opens the full
+  story in your browser. Nothing is uploaded anywhere.
+
+    · Claude Code history: ~/.claude/projects
+    · claude.ai chats: the newest export ZIP in Downloads, Desktop or Documents
+      (get one on claude.ai: Settings → Privacy → Export data)
 
   ${bold('Usage')}
-    node dist/cli.js [options]      (from a clone of the repo, after npm run build)
+    npx claude-mixtape [options]
 
   ${bold('Options')}
     --year <yyyy>      year to recap (default: this year, or your latest year)
     --plan <id>        free | pro | max5 | max20 | api  (for the receipt; default max5)
-    --dir <path>       folder with *.jsonl transcripts (repeatable)
+    --export <zip>     use this claude.ai export instead of searching for one
+    --no-chat          skip the claude.ai export
+    --dir <path>       folder with Claude Code *.jsonl transcripts (repeatable)
     --save [file]      write your counts to JSON (default claude-mixtape-<year>.json).
                        Holds timestamps, titles and counts, never full messages.
-                       Drop it on the website to merge with your claude.ai export.
     --json             print the computed recap as JSON and exit
     --no-open          print the recap only, don't start the local viewer
     --port <n>         port for the local viewer (default: random)
@@ -35,6 +41,8 @@ interface Args {
   plan: PlanId;
   planGiven: boolean;
   dirs: string[];
+  exportZip?: string;
+  chat: boolean;
   save?: string | true;
   json: boolean;
   open: boolean;
@@ -42,7 +50,7 @@ interface Args {
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { plan: 'max5', planGiven: false, dirs: [], json: false, open: true, port: 0 };
+  const a: Args = { plan: 'max5', planGiven: false, dirs: [], chat: true, json: false, open: true, port: 0 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const next = () => {
@@ -60,6 +68,8 @@ function parseArgs(argv: string[]): Args {
       a.plan = p;
       a.planGiven = true;
     } else if (k === '--dir') a.dirs.push(resolve(next()));
+    else if (k === '--export') a.exportZip = resolve(next());
+    else if (k === '--no-chat') a.chat = false;
     else if (k === '--save') a.save = argv[i + 1] && !argv[i + 1].startsWith('-') ? argv[++i] : true;
     else if (k === '--json') a.json = true;
     else if (k === '--no-open') a.open = false;
@@ -174,23 +184,51 @@ function openBrowser(url: string) {
   }
 }
 
+const tilde = (p: string) => (p.startsWith(homedir()) ? '~' + p.slice(homedir().length) : p);
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const dirs = args.dirs.length ? args.dirs : defaultDirs();
+  const say = (line = '') => {
+    if (!args.json) console.log(line ? '  ' + line : '');
+  };
   if (!args.json) console.log(banner(args.year ?? new Date().getFullYear()));
-  if (!dirs.length) {
-    console.error(`  No Claude Code transcripts found in ~/.claude/projects.\n  Point me at them with ${bold('--dir <path>')}.\n`);
+
+  // Side B: Claude Code
+  const parts: Dataset[] = [];
+  const dirs = args.dirs.length ? args.dirs : defaultDirs();
+  if (dirs.length) {
+    const { dataset, files } = await readLogs(dirs);
+    const sessions = dataset.conversations.length;
+    if (sessions) {
+      parts.push(dataset);
+      say(`${clay('✓')} Claude Code: ${bold(sessions.toLocaleString('en-US'))} session${sessions === 1 ? '' : 's'} from ${dirs.map(tilde).join(', ')}`);
+    } else say(dim(`– Claude Code: read ${files} files in ${dirs.map(tilde).join(', ')} but found no sessions`));
+  } else say(dim('– Claude Code: no history in ~/.claude/projects'));
+
+  // Side A: claude.ai
+  if (args.chat) {
+    const zip = args.exportZip ?? (await findExport());
+    if (zip) {
+      const chat = await readExport(zip);
+      parts.push(chat);
+      say(`${clay('✓')} claude.ai: ${bold(chat.conversations.length.toLocaleString('en-US'))} chat${chat.conversations.length === 1 ? '' : 's'} from ${tilde(zip)}`);
+    } else say(dim('– claude.ai: no export ZIP in Downloads, Desktop or Documents (claude.ai → Settings → Privacy → Export data)'));
+  }
+  say();
+
+  if (!parts.length) {
+    console.error(`  Nothing to rewind yet. Use Claude Code, or put your claude.ai export ZIP in Downloads, then run this again.\n`);
     process.exit(1);
   }
-  const { dataset, files } = await readLogs(dirs);
+  const dataset = parts.length === 1 ? parts[0] : mergeDatasets(...parts);
   const years = yearsIn(dataset);
   if (!years.length) {
-    console.error(`  Read ${files} transcript files but found no prompts from you. Odd. Try --dir.\n`);
+    console.error('  Found your files, but no messages from you in them. Odd.\n');
     process.exit(1);
   }
   const year = args.year ?? (years.includes(new Date().getFullYear()) ? new Date().getFullYear() : years[0]);
   const retro = analyze(dataset, { year, plan: args.plan });
-  dataset.meta = { generator: 'claude-code-retro cli', createdAt: Date.now() };
+  dataset.meta = { ...dataset.meta, generator: 'claude-mixtape cli', createdAt: Date.now() };
 
   if (args.json) {
     process.stdout.write(JSON.stringify(retro, null, 2) + '\n');
@@ -203,7 +241,7 @@ async function main() {
   if (args.save) {
     const file = resolve(args.save === true ? `claude-mixtape-${year}.json` : args.save);
     await fs.writeFile(file, JSON.stringify(dataset));
-    console.log(`  Saved your counts to ${bold(file)}\n  ${dim('Drop it on the website together with your claude.ai export ZIP to get one combined recap.')}\n`);
+    console.log(`  Saved your counts to ${bold(file)}\n`);
   }
 
   if (!args.open) return;
@@ -213,7 +251,7 @@ async function main() {
     return;
   }
   const url = await serve(webDir, JSON.stringify(dataset), args.port);
-  console.log(`  ${clay('▶')} Your story is playing at ${bold(url)}`);
+  console.log(`  ${clay('▶')} Your mixtape is playing at ${bold(url)}`);
   console.log(dim('    Served from this machine only. Ctrl+C to stop.\n'));
   openBrowser(url);
 }

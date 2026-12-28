@@ -28,7 +28,7 @@ Optional: paste your own Anthropic API key in the dashboard and Claude Haiku wri
 
 The landing page has one job: **Find my files**.
 
-- **Computer:** choose your Downloads folder and it finds your claude.ai export ZIP (it peeks inside ZIPs for `conversations.json`, without unzipping). Then choose your hidden `.claude` folder for Claude Code, or skip. Press **Play my mixtape**. Works in Chrome, Edge, Brave, Firefox and Safari: browsers without the folder picker get a folder chooser instead (they may say "upload", but nothing leaves the device).
+- **Computer:** choose your Downloads folder and it finds your claude.ai export ZIP (it peeks inside ZIPs for `conversations.json`, without unzipping). Then open your hidden `.claude` folder for Claude Code, or skip. Browsers can't open a hidden folder by path, so the button copies its location (`~/.claude`, or `%USERPROFILE%\.claude` on Windows) and shows the picker's go-to-folder keys: ⌘⇧G on Mac, Alt+D on Windows, Ctrl+L on Linux, then paste. Press **Play my mixtape**. Works in Chrome, Edge, Brave, Firefox and Safari: browsers without the folder picker get a folder chooser instead (they may say "upload", but nothing leaves the device).
 - **Phone:** mobile browsers can't open folders, so **Find my Claude export** opens the file picker; pick the ZIP from the export email. Claude Code history lives on a computer, so the page offers to send itself to your laptop.
 - **Nothing found?** Upload by hand, or drag files and folders anywhere onto the page.
 - **See a demo** plays the story with a made-up person's year.

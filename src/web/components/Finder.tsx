@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { detectDevice } from '../lib/device';
+import { detectDevice, detectOS, folderPath, goToKeys, type OS } from '../lib/device';
 import { canChooseFolder, canPickFolder, findInFolder, scanFileList, zipHasConversations, type Found } from '../lib/finder';
 import { Cassette } from './Logo';
 
@@ -15,6 +15,24 @@ type Slot = { files: File[]; label: string } | 'none' | 'skip' | null;
 const SETTINGS_URL = 'https://claude.ai/settings';
 const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 
+/** The hidden-folder shortcut: we copy the path, the picker's "go to folder" keys do the rest. */
+function Shortcut({ os, path }: { os: OS; path: string }) {
+  const { keys, then } = goToKeys(os);
+  return (
+    <div className="shortcut">
+      <span>When the window opens, press</span>
+      <span className="keys">
+        {keys.map((k) => (
+          <kbd key={k}>{k}</kbd>
+        ))}
+      </span>
+      <span>
+        {then}. We copy <code>{path}</code> for you.
+      </span>
+    </div>
+  );
+}
+
 function Row({ ok, label, detail }: { ok: boolean | null; label: string; detail: string }) {
   return (
     <li className={`found-row ${ok ? 'ok' : ok === false ? 'no' : ''}`}>
@@ -28,6 +46,13 @@ function Row({ ok, label, detail }: { ok: boolean | null; label: string; detail:
 
 export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; onDemo: () => void }) {
   const phone = detectDevice() === 'phone';
+  const os = detectOS();
+  const claudePath = folderPath(os, 'claude');
+  const downloadsPath = folderPath(os, 'downloads');
+  // copy without awaiting, so the folder picker still opens inside the same click
+  const copyPath = (path: string) => {
+    navigator.clipboard?.writeText(path).catch(() => {});
+  };
   const native = canPickFolder();
   const folderInput = canChooseFolder();
   const canFind = !phone && (native || folderInput);
@@ -55,7 +80,10 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
   // step 1: the claude.ai export, normally in Downloads
   const findChat = async () => {
     setErr('');
-    if (!native) return chatDirRef.current?.click();
+    if (!native) {
+      copyPath(downloadsPath);
+      return chatDirRef.current?.click();
+    }
     try {
       const r = await findInFolder(status, { kind: 'chat', startIn: 'downloads' });
       setBusy('');
@@ -69,6 +97,7 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
   // step 2: Claude Code transcripts in ~/.claude
   const findCode = async () => {
     setErr('');
+    copyPath(claudePath);
     if (!native) return codeDirRef.current?.click();
     try {
       const r = await findInFolder(status, { kind: 'code' });
@@ -166,21 +195,23 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
                 🔍 Find my files
               </button>
               <p className="cap">
-                <b>Step 1 of 2:</b> choose your <b>Downloads</b> folder. That’s where your claude.ai export lands.
+                <b>Step 1 of 2:</b> a window opens{native ? ' in your Downloads folder' : ''}. Pick <b>Downloads</b> and we search it for your claude.ai export.
                 {!native && ' Your browser may say “upload”: it only means this page can read the files. Nothing leaves your device.'}
               </p>
+              {!native && <Shortcut os={os} path={downloadsPath} />}
             </>
           ) : (
             <>
               <ul className="found-rows">
                 <Row ok={typeof chat === 'object'} label="Chats:" detail={typeof chat === 'object' && chat ? chat.label : 'no claude.ai export in that folder'} />
               </ul>
-              <button className="btn big-btn wide" onClick={findCode} disabled={!!busy}>
-                🔍 Now find my Claude Code history
-              </button>
               <p className="cap">
-                <b>Step 2 of 2:</b> choose the hidden <b>.claude</b> folder in your home folder. Mac: press ⌘ ⇧ . in the picker to show it. Windows: C:\Users\you\.claude
+                <b>Step 2 of 2:</b> your Claude Code history is in a hidden folder, <b>.claude</b>. Browsers can’t open it for you, but this gets you there in one paste:
               </p>
+              <Shortcut os={os} path={claudePath} />
+              <button className="btn big-btn wide" onClick={findCode} disabled={!!busy}>
+                🔍 Open my .claude folder
+              </button>
               <button className="linkish" onClick={() => setCode('skip')}>
                 Skip, I don’t use Claude Code
               </button>
@@ -223,7 +254,13 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
               Choose my claude.ai ZIP
             </button>
             {folderInput && (
-              <button className="btn ghost" onClick={() => codeDirRef.current?.click()}>
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  copyPath(claudePath);
+                  codeDirRef.current?.click();
+                }}
+              >
                 Choose my .claude folder
               </button>
             )}

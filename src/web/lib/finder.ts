@@ -77,16 +77,23 @@ export async function findInFolder(
         continue;
       }
       const full = `${root.name}/${path}${name}`;
-      if (/\.zip$/i.test(name) && depth <= 2 && kind !== 'code') zips.push(await h.getFile());
+      if (/\.zip$/i.test(name) && depth <= 2 && kind !== 'code') {
+        const f = await h.getFile().catch(() => null);
+        if (f) zips.push(f);
+      }
       else if (/\.jsonl$/i.test(name) && kind !== 'chat' && /(^|\/)projects\//.test(full)) {
-        const f = await h.getFile();
+        const f = await h.getFile().catch(() => null);
+        if (!f) continue;
         try {
           Object.defineProperty(f, 'webkitRelativePath', { value: full });
         } catch {
           /* read-only in some browsers */
         }
         jsonl.push(f);
-      } else if (kind !== 'code' && (/^claude-(retro|mixtape).*\.json$/i.test(name) || name === 'conversations.json')) json.push(await h.getFile());
+      } else if (kind !== 'code' && (/^claude-(retro|mixtape).*\.json$/i.test(name) || name === 'conversations.json')) {
+        const f = await h.getFile().catch(() => null);
+        if (f) json.push(f);
+      }
     }
   };
   onStatus(`Looking in ${root.name}…`);
@@ -106,7 +113,11 @@ async function newestExport(zips: File[], onStatus: (label: string) => void): Pr
   const newest = [...zips].sort((a, b) => b.lastModified - a.lastModified).slice(0, 25);
   for (const z of newest) {
     onStatus(`Checking ${z.name}`);
-    if (await zipHasConversations(z)) return z;
+    try {
+      if (await zipHasConversations(z)) return z;
+    } catch {
+      /* still downloading, locked or gone: try the next one */
+    }
   }
   return undefined;
 }

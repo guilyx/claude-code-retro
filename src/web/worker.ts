@@ -24,6 +24,12 @@ function looksLikeChatExport(x: unknown): boolean {
   return !!first && ('chat_messages' in first || ('uuid' in first && 'name' in first));
 }
 
+/** NotReadableError and friends: the file changed, vanished or got locked after it was picked. */
+function isReadError(err: unknown): boolean {
+  const name = (err as Error)?.name ?? '';
+  return name === 'NotReadableError' || name === 'NotFoundError' || name === 'SecurityError' || /could not be read/i.test(String((err as Error)?.message));
+}
+
 function projectHint(path: string): { project?: string; session?: string } {
   const parts = path.split('/');
   const file = parts.pop() ?? '';
@@ -68,31 +74,48 @@ self.onmessage = async (e: MessageEvent<{ files: File[] }>) => {
       }
     };
 
+    // A file can become unreadable after it was picked: a Claude Code session that is still
+    // open keeps writing to its log, a ZIP may still be downloading, the OS may lock it.
+    // Skip those instead of failing the whole run.
+    const skipped: string[] = [];
     for (const file of files) {
       const path = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
       const label = file.name.length > 40 ? '…' + file.name.slice(-38) : file.name;
-      if (/\.zip$/i.test(file.name)) {
-        post({ type: 'progress', label: `Unzipping ${label}`, pct: done / total });
-        const buf = new Uint8Array(await file.arrayBuffer());
-        const entries = unzipSync(buf, {
-          filter: (f) => /(^|\/)(conversations|projects)\.json$/i.test(f.name) || /\.jsonl$/i.test(f.name) || /claude-(retro|mixtape).*\.json$/i.test(f.name),
-        });
-        const names = Object.keys(entries);
-        names.forEach((name, i) => {
-          post({ type: 'progress', label: `Reading ${name.split('/').pop()}`, pct: (done + (file.size * i) / names.length) / total });
-          const text = dec.decode(entries[name]);
-          if (/\.jsonl$/i.test(name)) handleJsonl(name, text);
-          else handleJson(name, text);
-        });
-        if (!names.length) notes.push(`${file.name} had nothing we recognise in it.`);
-      } else if (/\.jsonl$/i.test(file.name)) {
-        post({ type: 'progress', label: `Reading ${label}`, pct: done / total });
-        handleJsonl(path, await file.text());
-      } else if (/\.json$/i.test(file.name)) {
-        post({ type: 'progress', label: `Reading ${label}`, pct: done / total });
-        handleJson(file.name, await file.text());
+      try {
+        if (/\.zip$/i.test(file.name)) {
+          post({ type: 'progress', label: `Unzipping ${label}`, pct: done / total });
+          const buf = new Uint8Array(await file.arrayBuffer());
+          const entries = unzipSync(buf, {
+            filter: (f) => /(^|\/)(conversations|projects)\.json$/i.test(f.name) || /\.jsonl$/i.test(f.name) || /claude-(retro|mixtape).*\.json$/i.test(f.name),
+          });
+          const names = Object.keys(entries);
+          names.forEach((name, i) => {
+            post({ type: 'progress', label: `Reading ${name.split('/').pop()}`, pct: (done + (file.size * i) / names.length) / total });
+            const text = dec.decode(entries[name]);
+            if (/\.jsonl$/i.test(name)) handleJsonl(name, text);
+            else handleJson(name, text);
+          });
+          if (!names.length) notes.push(`${file.name} had nothing we recognise in it.`);
+        } else if (/\.jsonl$/i.test(file.name)) {
+          post({ type: 'progress', label: `Reading ${label}`, pct: done / total });
+          handleJsonl(path, await file.text());
+        } else if (/\.json$/i.test(file.name)) {
+          post({ type: 'progress', label: `Reading ${label}`, pct: done / total });
+          handleJson(file.name, await file.text());
+        }
+      } catch (err) {
+        if (!isReadError(err)) throw err;
+        skipped.push(file.name);
       }
       done += file.size;
+    }
+    if (skipped.length) {
+      const zips = skipped.filter((n) => /\.zip$/i.test(n));
+      notes.push(
+        zips.length
+          ? `Couldn’t read ${zips.join(', ')}. If it’s still downloading, let it finish and try again.`
+          : `Skipped ${skipped.length === 1 ? 'one file' : `${skipped.length} files`} that changed while we were reading. That’s usually the Claude Code session you have open right now. Everything else is in.`,
+      );
     }
 
     post({ type: 'progress', label: 'Crunching the numbers', pct: 0.98 });
@@ -100,7 +123,12 @@ self.onmessage = async (e: MessageEvent<{ files: File[] }>) => {
     const c = code as ClaudeCodeParser | null;
     if (c) parts.push(c.finish());
     if (!parts.length) {
-      post({ type: 'error', message: 'We couldn’t find any conversations in those files. Try the claude.ai export ZIP, your ~/.claude/projects folder, or a claude-mixtape JSON.' });
+      post({
+        type: 'error',
+        message: skipped.length
+          ? `Your browser couldn’t read ${skipped.length === 1 ? skipped[0] : `${skipped.length} of the files`}. If a download is still running, let it finish. If Claude Code is open, close it. Then try again.`
+          : 'We couldn’t find any conversations in those files. Try the claude.ai export ZIP or your .claude folder.',
+      });
       return;
     }
     post({ type: 'done', dataset: parts.length === 1 ? parts[0] : mergeDatasets(...parts), notes });

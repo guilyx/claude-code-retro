@@ -1,28 +1,19 @@
 {
   "name": "claude-mixtape",
   "version": "0.1.0",
-  "description": "Your year with Claude, rewound: a Wrapped-style recap of your claude.ai chats and Claude Code history. Runs locally; nothing is uploaded.",
+  "description": "Your year with Claude, rewound: a Wrapped-style recap of your claude.ai chats and Claude Code history, in the browser. Nothing is uploaded.",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "claude-mixtape": "dist/cli.js"
-  },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:web && npm run build:cli",
+    "build": "npm run build:web",
     "build:web": "vite build",
-    "build:cli": "node scripts/build-cli.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
-    "cli": "node dist/cli.js",
-    "prepack": "npm run build"
+    "test": "vitest run"
   },
   "keywords": [
     "claude",
@@ -54,5 +45,6 @@
     "type": "git",
     "url": "git+https://github.com/guilyx/claude-mixtape.git"
   },
-  "homepage": "https://github.com/guilyx/claude-mixtape#readme"
+  "homepage": "https://github.com/guilyx/claude-mixtape#readme",
+  "private": true
 }

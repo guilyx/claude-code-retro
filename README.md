@@ -2,7 +2,7 @@
 
 A Spotify Wrapped-style recap of your year with Claude. Drop in your claude.ai export or your Claude Code logs and swipe through 18 story cards, then share a poster.
 
-Everything runs in your browser (or your terminal). Nothing is uploaded.
+Everything runs in your browser. Nothing is uploaded.
 
 ![Story cards](docs/cards.jpg)
 
@@ -37,54 +37,6 @@ No export yet? On claude.ai: Settings → Privacy → Export data (in a browser;
 
 The claude.ai export has messages and timestamps but no token counts or model names, so chat spending is an estimate (about 4 characters per token, Sonnet-class prices). Claude Code logs include real token counts.
 
-## Run it locally
-
-```bash
-npm install
-npm run dev
-```
-
-### The zero-click version (terminal)
-
-A website can only read folders you pick. The command-line version runs on your computer, so it finds everything by itself:
-
-- Claude Code history in `~/.claude/projects`
-- the newest claude.ai export ZIP in Downloads, Desktop or Documents (it checks each ZIP for `conversations.json`)
-
-It prints a recap in the terminal and opens your mixtape on `127.0.0.1`.
-
-```bash
-npx claude-mixtape
-```
-
-That works once the package is published (see below). Until then, run it from a clone:
-
-```bash
-npm install && npm run build
-node dist/cli.js
-```
-
-Options:
-
-```
---year <yyyy>    year to recap
---plan <id>      free | pro | max5 | max20 | api (for the receipt)
---export <zip>   use this claude.ai export instead of searching for one
---no-chat        skip the claude.ai export
---dir <path>     Claude Code transcript folder (repeatable)
---save [file]    save your counts to JSON
---json           print the computed recap as JSON
---no-open        terminal recap only
-```
-
-Don't confuse it with `claude-retro` on npm, which is an unrelated package.
-
-### Publishing the CLI
-
-1. `npm login`
-2. `npm publish` (the `prepack` script builds the web app and the CLI first)
-3. Set `CLI_PUBLISHED = true` in `src/web/lib/config.ts` and push. Only then does the website show `npx claude-mixtape`.
-
 ## Privacy
 
 - Files are parsed in a Web Worker in your tab. There is no backend.
@@ -101,21 +53,24 @@ It's a static site. On Vercel, import the repo and deploy: `vercel.json` sets th
 ## How it works
 
 ```
-src/core      parsers + analysis, no DOM or Node deps (shared by web and CLI)
+src/core      parsers + analysis, no DOM dependencies
   parse/      claude.ai export, Claude Code JSONL
   analyze/    streaks, heatmaps, topics, eras, gaps, spend, personality, roast
   demo.ts     a fake but plausible year, for the demo button and tests
 src/web       React app: landing, story player, poster, dashboard
-src/cli       the terminal version (node dist/cli.js)
 tests/        vitest
 ```
 
 Raw sources become one normalized dataset (messages, conversations, events, models), then `analyze(dataset, { year, plan })` returns everything the cards need. Claude Code usage is de-duplicated per API request, since one response is split across several log lines. Prices live in `src/core/pricing.ts`.
 
+For contributors:
+
 ```bash
+npm install
+npm run dev       # local dev server
 npm test          # unit tests
 npm run typecheck
-npm run build     # web app to dist/web, CLI to dist/cli.js
+npm run build     # web app to dist/web
 ```
 
 ## Not affiliated

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { analyze, demoDataset, isDataset, yearsIn, type Dataset, type PlanId } from '../core';
+import { analyze, demoDataset, yearsIn, type Dataset, type PlanId } from '../core';
 import { Dashboard } from './components/Dashboard';
 import { Landing, Loading } from './components/Landing';
 import { Setup } from './components/Setup';
@@ -65,23 +65,6 @@ export function App() {
     setStage('loading');
     setProgress({ label: 'Inventing a whole year for a person named Alex', pct: 0.6 });
     setTimeout(() => load(demoDataset(THIS_YEAR)), 60);
-  }, [load]);
-
-  // the claude-code-retro CLI serves this app with your data at ./data.json and opens #local
-  useEffect(() => {
-    if (location.hash !== '#local') return;
-    setStage('loading');
-    setProgress({ label: 'Loading your Claude Code logs from the CLI', pct: 0.5 });
-    fetch('./data.json')
-      .then((res) => res.json())
-      .then((json) => {
-        if (!isDataset(json)) throw new Error('The CLI sent something we did not expect.');
-        load(json);
-      })
-      .catch((e) => {
-        setError(e instanceof Error ? e.message : String(e));
-        setStage('landing');
-      });
   }, [load]);
 
   // drop files anywhere

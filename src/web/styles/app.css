@@ -1044,3 +1044,40 @@
     flex: 1 1 100%;
   }
 }
+
+.shortcut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(214 242 92 / 0.08);
+  border: 1px solid rgb(214 242 92 / 0.35);
+  font-size: 15px;
+  color: #e6ddd1;
+}
+
+.shortcut .keys {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.shortcut kbd {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 30px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 2px 0 #b9ad9c;
+}
+
+.shortcut code {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--lime);
+}

@@ -121,7 +121,18 @@ export function Finder({ onFiles, onDemo }: { onFiles: (files: File[]) => void; 
   const fromZip = async (files: File[]) => {
     setErr('');
     const ok: File[] = [];
-    for (const f of files) if (/\.zip$/i.test(f.name) ? await zipHasConversations(f) : /\.json$/i.test(f.name)) ok.push(f);
+    let unreadable = false;
+    for (const f of files) {
+      try {
+        if (/\.zip$/i.test(f.name) ? await zipHasConversations(f) : /\.json$/i.test(f.name)) ok.push(f);
+      } catch {
+        unreadable = true;
+      }
+    }
+    if (!ok.length && unreadable) {
+      setErr('Your browser couldn’t read that ZIP. If it’s still downloading, let it finish and pick it again.');
+      return;
+    }
     if (!ok.length) {
       setErr('That isn’t a claude.ai export. Look for the ZIP from the “Your data export is ready” email.');
       return;
